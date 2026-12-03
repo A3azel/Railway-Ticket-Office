@@ -6,7 +6,10 @@ name: Deploy to ECS
 on:
   push:
     branches: [main]
-  workflow_dispatch: {}        # ручной запуск из вкладки Actions
+    paths-ignore:
+      - "infra/**"
+      - "**.md"
+  workflow_dispatch: {}       # ручной запуск из вкладки Actions
 
 permissions:
   id-token: write              # разрешить запросить OIDC-токен
