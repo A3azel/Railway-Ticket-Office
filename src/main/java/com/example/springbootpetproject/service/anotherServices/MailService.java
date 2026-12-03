@@ -6,14 +6,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 /**
- * Собирает письма. Как они уходят наружу (SMTP или Amazon SES) решает {@link MailTransport}
+ * Собирает и синхронно отправляет письма (асинхронность — забота {@link com.example.springbootpetproject.service.mail.EmailDispatcher}).
+ * Как они уходят наружу (SMTP или Amazon SES) решает {@link MailTransport}
  * по свойству app.mail.transport.
  */
 @Service
@@ -36,7 +36,6 @@ public class MailService {
         this.mailFrom = mailFrom;
     }
 
-    @Async
     public void sendSimpleMessage(String to, String subject, String text) {
         log.debug("In the sendSimpleMessage method");
         try {
@@ -54,21 +53,24 @@ public class MailService {
         log.debug("End of sendSimpleMessage method");
     }
 
-    @Async
-    public void sendMessageWithAttachment(String to, String subject, String text, byte[] attachment, String fileName) throws MessagingException {
-        log.debug("In the sendMessageWithAttachment method");
-        MimeMessage message = javaMailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+    public void sendMessageWithAttachment(String to, String subject, String text, byte[] attachment, String fileName) {
+        try {
+            log.debug("In the sendMessageWithAttachment method");
+            MimeMessage message = javaMailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-        helper.setFrom(mailFrom);
-        helper.setTo(to);
-        helper.setSubject(subject);
-        helper.setText(text);
-        // Вложение из памяти: PDF лежит в S3, локального файла больше нет
-        helper.addAttachment(fileName, new ByteArrayResource(attachment), "application/pdf");
+            helper.setFrom(mailFrom);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(text);
+            // Вложение из памяти: PDF лежит в S3, локального файла больше нет
+            helper.addAttachment(fileName, new ByteArrayResource(attachment), "application/pdf");
 
-        mailTransport.send(message);
-        log.info("Message send...");
-        log.debug("End of sendMessageWithAttachment method");
+            mailTransport.send(message);
+            log.info("Message send...");
+            log.debug("End of sendMessageWithAttachment method");
+        } catch (MessagingException e) {
+            throw new IllegalStateException("cannot build email", e);
+        }
     }
 }
