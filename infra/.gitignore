@@ -1,0 +1,6 @@
+# Локальные файлы Terraform: провайдеры и state (в state могут быть секреты)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
