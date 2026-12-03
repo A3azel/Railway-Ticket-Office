@@ -46,9 +46,15 @@ public class RegistrationService {
     public Map<String,String> sendRegistrationConfirmationEmail(User user, String secondPassword, String userGender) {
         log.debug("In the sendRegistrationConfirmationEmail method");
         Map<String,String> errorsMap = new HashMap<>();
-        if(!user.getUserPhone().equals("") && Validator.isPhoneValid(user.getUserPhone())){
+        String phone = user.getUserPhone();
+        if (phone == null || phone.isBlank()) {
+            // unique index on user_phone: '' collides, NULL does not
+            user.setUserPhone(null);
+        } else if (!Validator.isPhoneValid(phone.trim())) {
             errorsMap.put("phoneNumberError","invalid phone number");
             return errorsMap;
+        } else {
+            user.setUserPhone(phone.trim());
         }
         if(userServiceI.existsUserByUsername(user.getUsername())){
             log.warn("the user with {} name already exist",user.getUsername());
