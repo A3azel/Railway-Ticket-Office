@@ -16,7 +16,8 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import org.xhtmlrenderer.pdf.ITextRenderer;
 
 import com.example.springbootpetproject.service.storage.TicketStorage;
-import jakarta.mail.MessagingException;
+import com.example.springbootpetproject.service.mail.EmailDispatcher;
+import com.example.springbootpetproject.service.mail.EmailJob;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
@@ -29,7 +30,7 @@ import java.util.Optional;
  */
 @Service
 public class PDFService {
-    private final MailService mailService;
+    private final EmailDispatcher emailDispatcher;
     private final OrdersServiceI ordersServiceI;
     private final OrderFacade orderFacade;
     private final TicketStorage ticketStorage;
@@ -37,9 +38,9 @@ public class PDFService {
     @Value("${fonts.path}")
     private String fontsPath;
 
-    public PDFService(MailService mailService, OrdersServiceI ordersServiceI, OrderFacade orderFacade,
+    public PDFService(EmailDispatcher emailDispatcher, OrdersServiceI ordersServiceI, OrderFacade orderFacade,
                       TicketStorage ticketStorage) {
-        this.mailService = mailService;
+        this.emailDispatcher = emailDispatcher;
         this.ordersServiceI = ordersServiceI;
         this.orderFacade = orderFacade;
         this.ticketStorage = ticketStorage;
@@ -75,13 +76,10 @@ public class PDFService {
 
     @PreAuthorize("#username == authentication.principal.username")
     public void sendTicket(Long id, String username, String email){
-        byte[] pdf = ticketBytes(id, username);
-        try {
-            mailService.sendMessageWithAttachment(email, "Railway-Ticket-Office", "Your ticket",
-                    pdf, fileName(id, username));
-        } catch (MessagingException e) {
-            throw new IllegalStateException("cannot send ticket " + id, e);
-        }
+        // В очередь уходит только ключ PDF (claim check), сам файл обработчик берёт из хранилища
+        String key = ensureTicket(id, username);
+        emailDispatcher.dispatch(EmailJob.withTicket(email, "Railway-Ticket-Office", "Your ticket",
+                key, fileName(id, username)));
     }
 
     byte[] generatePdfFromHtml(String html) {

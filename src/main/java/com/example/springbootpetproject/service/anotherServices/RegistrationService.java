@@ -1,5 +1,8 @@
 package com.example.springbootpetproject.service.anotherServices;
 
+import com.example.springbootpetproject.service.mail.EmailDispatcher;
+import com.example.springbootpetproject.service.mail.EmailJob;
+
 import com.example.springbootpetproject.entity.ConfirmationToken;
 import com.example.springbootpetproject.entity.User;
 import com.example.springbootpetproject.entity.UserGender;
@@ -24,17 +27,17 @@ public class RegistrationService {
 
     private final UserServiceI userServiceI;
     private final ConfirmationTokenServiceI confirmationTokenServiceI;
-    private final MailService mailService;
+    private final EmailDispatcher emailDispatcher;
 
     /** Внешний адрес приложения: ALB/домен в проде, localhost при локальном запуске. */
     private final String baseUrl;
 
     @Autowired
     public RegistrationService(UserServiceI userServiceI, ConfirmationTokenServiceI confirmationTokenServiceI,
-                               MailService mailService, @Value("${app.base-url}") String baseUrl) {
+                               EmailDispatcher emailDispatcher, @Value("${app.base-url}") String baseUrl) {
         this.userServiceI = userServiceI;
         this.confirmationTokenServiceI = confirmationTokenServiceI;
-        this.mailService = mailService;
+        this.emailDispatcher = emailDispatcher;
         this.baseUrl = baseUrl;
     }
 
@@ -69,11 +72,7 @@ public class RegistrationService {
         log.info("Trying to add a user");
         String token = userServiceI.addUser(user);
         String link = baseUrl + "/registration/activate?token=" + token;
-        mailService.sendSimpleMessage(
-                user.getUserEmail(),
-                "Registration",
-                link
-        );
+        emailDispatcher.dispatch(EmailJob.text(user.getUserEmail(), "Registration", link));
         log.debug("End of sendRegistrationConfirmationEmail method");
         return errorsMap;
     }
