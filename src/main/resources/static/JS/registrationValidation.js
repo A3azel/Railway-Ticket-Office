@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function testFirstAndLastName(input) {
 
-       // return /^[A-Za-zÀ-ßà-ÿ¨¸²³¯¿ªº]{1,40}$/.test(input.value);
+       // return /^[A-Za-zï¿½-ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½]{1,40}$/.test(input.value);
         return /^[A-Za-z]{1,40}$/.test(input.value);
     }
 
@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function passwordIsValid(input) {
-        return /\w{8,64}/.test(input.value);
+        return /^.{8,64}$/.test(input.value);
     }
 
     function isTheSamePasswords(pass1, pass2) {

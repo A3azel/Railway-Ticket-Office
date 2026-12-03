@@ -11,7 +11,7 @@
 <body>
 
 <div class="wrapper">
-    <div th:include="header::head"></div>
+    <div th:insert="~{header :: head}"></div>
 
     <main>
         <div class="row mainRow">
@@ -68,7 +68,7 @@
         </div>
     </main>
 
-    <div th:include="footer::foot"></div>
+    <div th:insert="~{footer :: foot}"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js">

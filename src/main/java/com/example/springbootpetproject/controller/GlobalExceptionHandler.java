@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -44,6 +45,19 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public String handleAccessDenied(AccessDeniedException exception) {
         log.warn("access denied: {}", exception.getMessage());
+        return "error";
+    }
+
+    /**
+     * Несуществующий адрес или статический файл (например, /favicon.ico, которого нет в static).
+     * Без этого обработчика его ловил общий handleUnexpected: пользователь получал 500,
+     * а в логах появлялся ERROR со стектрейсом — шумели алармы 5xx и AppErrors.
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleNotFound(NoResourceFoundException exception, Model model) {
+        log.debug("resource not found: {}", exception.getResourcePath());
+        model.addAttribute("errorMessage", "Page not found.");
         return "error";
     }
 

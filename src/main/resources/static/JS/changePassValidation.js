@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function passwordIsValid(input) {
-        return /\w{8,64}/.test(input.value);
+        return /^.{8,64}$/.test(input.value);
     }
 
     function isTheSamePasswords(pass1, pass2) {
