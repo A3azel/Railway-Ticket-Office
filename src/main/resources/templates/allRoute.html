@@ -14,7 +14,7 @@
 
 
 <div class="wrapper">
-    <div th:include="header::head"></div>
+    <div th:insert="~{header :: head}"></div>
 
     <main>
         <div class="d-grid gap-2 d-md-flex justify-content-md-center" style="margin: 20px">
@@ -175,7 +175,7 @@
 
     </main>
 
-    <div th:include="footer::foot"></div>
+    <div th:insert="~{footer :: foot}"></div>
 </div>
 
 

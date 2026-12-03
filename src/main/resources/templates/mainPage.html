@@ -12,7 +12,7 @@
 <body>
 
 <div class="wrapper">
-    <div th:include="header::head"></div>
+    <div th:insert="~{header :: head}"></div>
 
     <main>
         <div class="modal" tabindex="-1">
@@ -140,7 +140,7 @@
         </div>
     </main>
 
-    <div th:include="footer::foot"></div>
+    <div th:insert="~{footer :: foot}"></div>
 </div>
 
 

@@ -11,7 +11,7 @@
 <body>
 
 <div class="wrapper">
-    <div th:include="header::head"></div>
+    <div th:insert="~{header :: head}"></div>
     <main>
         <div class="row mainRow">
             <form method="post" th:action="@{/admin/station/add}" th:object="${stationDTO}">
@@ -54,7 +54,7 @@
         </div>
     </main>
 
-    <div th:include="footer::foot"></div>
+    <div th:insert="~{footer :: foot}"></div>
 </div>
 
 

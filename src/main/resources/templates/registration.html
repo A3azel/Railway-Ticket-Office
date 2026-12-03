@@ -12,7 +12,7 @@
 <body>
 
 <div class="wrapper">
-    <div th:include="header::head"></div>
+    <div th:insert="~{header :: head}"></div>
 
     <main>
         <section class="gradient-custom">
@@ -172,7 +172,7 @@
             </div>
         </section>
     </main>
-    <div th:include="footer::foot"></div>
+    <div th:insert="~{footer :: foot}"></div>
         <!--<footer class="bg-expand-lg  text-center text-white " style="background-color: #e3f2fd">
             <div class="container p-4 pb-0 border-top">
                 <section class="mb-4">

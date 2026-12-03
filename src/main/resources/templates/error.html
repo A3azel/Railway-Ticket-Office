@@ -11,7 +11,7 @@
 <body>
 
 <div class="wrapper">
-    <div th:include="header::head" style="padding-bottom: 30px"></div>
+    <div th:insert="~{header :: head}" style="padding-bottom: 30px"></div>
 
     <main>
         <section class="gradient-custom">
@@ -28,7 +28,7 @@
         </section>
     </main>
 
-    <div th:include="footer::foot"></div>
+    <div th:insert="~{footer :: foot}"></div>
 </div>
 
 </body>
